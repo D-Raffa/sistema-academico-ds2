@@ -4,77 +4,135 @@
 const AlunoView = {
     //solicita ao animal os dados necesarios para o cadastro 
 
+    elementos: {},
+    inicializar() {
+        AlunoView.elementos.formulario =
+            document.getElementById("form-aluno");
+
+        AlunoView.elementos.ra =
+            document.getElementById("nome");
+
+        AlunoView.elementos.nome =
+            document.getElementById("nome");
+
+        AlunoView.elementos.email =
+            document.getElementById("email");
+
+        AlunoView.elementos.curso =
+            document.getElementById("curso");
+
+        AlunoView.elementos.turma =
+            document.getElementById("turma");
+
+        AlunoView.elementos.mensagem =
+            document.getElementById("mensagem");
+
+        AlunoView.elementos.corpoTabela =
+            document.getElementById("corpoTabela");
+
+        AlunoView.elementos.totalAlunos =
+            document.getElementById("total-alunos");
+
+        AlunoView.elementos.sadaJson =
+            document.getElementById("saida-json");
+
+
+    },
+
+    // registra uma função que sera executada quando o formulario for enviado
+
+    configurarFormulario(aoEnviar) {
+        AlunoView.elementos.formulario.addEventListener(
+            "submit",
+            function (evento) {
+                //impede o comportamento padrao do formulario
+
+                evento.preventDefault();
+
+                //Lê os valores atuais do formulario 
+
+                const dados = AlunoView.lerDados();
+
+                //Envia os dados para a função fornecida pelo Controller
+
+                aoEnviar(dados);
+            }
+        );
+    },
+
     lerDados() {
         return {
-            ra: prompt("Digite o RA do aluno:"),
-            nome: prompt("Digite o nome do aluno:"),
-            email: prompt("Digite o e-mail do aluno:"),
-            curso: prompt("Digite o curso:"),
-            turma: prompt("Digite a turma:")
+            ra: AlunoView.elementos.ra.value,
+            nome: AlunoView.elementos.nome.value,
+            email: AlunoView.elementos.email.value,
+            curso: AlunoView.elementos.curso.value,
+            turma: AlunoView.elementos.curso.value
         };
     },
 
-    // apresenta o animal que foi cadastrado com sucesso
+    //Apresenta um mensagem de sucesso. 
 
-    exibirAluno(aluno) {
-        //apresenta uma menssagem simples no console. 
+    exibirSucesso(mensagem) {
+        AlunoView.elementos.mensagem.textClontent = mensagem;
 
-        console.log("Aluno cadastrado com sucesso.");
+        //define as classe usadas no CSS
 
-        // console.table() apresenta as propriedades do objeto em formato de tabela, facilitando a leitura dos dados
-
-        console.table(aluno);
+        AlunoView.elementos.mensagem.className =
+            "mensagem sucesso";
     },
 
-    // apreseta uma menssagem de erro 
-    // a view nao descobre e nem cria o erro, apenas apresenta a menssagem recebida 
+    //Apresenta uma mensagem de Erro
 
     exibirErro(mensagem) {
-        //console.error() apresenta uma mensagem como erro
-        console.error("Erro:", mensagem);
+        AlunoView.elementos.mensagem.textContent = mensagem;
+
+        AlunoView.elementos.mensagem.className =
+            "mensagem erro";
     },
 
-    // pergunta se o usuario deseja realizar outro cadastro. 
+    //limpa od campos depois de um cadastro bem sucedido
+    limparFormulario() {
+        AlunoView.elementos.formulario.reset();
 
-    perguntarNovoCadastro() {
-        return confirm("Deseja cadastrar outro aluno ?");
+        //devolve o foco ao campo RA para facilitar o proximo cadastro
+
+        AlunoView.elementos.ra.focus();
     },
 
-    // apresenta a lista compreta de alunos, o parametro alunos devera receber um array
+    //apresenta a lista de alunos na tabela
 
     exibirLista(alunos) {
-        // a propriedade length informa a quantidade de elementos existentes no array
-        console.log(
-            "Quantidade de alunos cadastrados:",
-            alunos.length
-        );
+        const corpoTabela = AlunoView.elementos.corpoTabela;
 
-        // verifica se o array esta vazio.
+        //remove as linhas apresentadas anteriormente.
+        corpoTabela.textClontent = "";
+
+        //atualiza a quantidade de alunos 
+
+        AlunoView.elementos.totalAlunos.textClontent =
+            `Total: ${alunos.length}`;
+
+        //se nao houver alunos, cria uma linha informativa.
+
         if (alunos.length === 0) {
-            console.log("Nenhum aluno foi cadastrado.");
-            // o return encerra a execussão deste metodo
+            const linha = document.createElement("tr");
+            const celula = document.createElement("td");
+
+            celula.colSpan = 7;
+            celula.textContent =
+                "Nenhum aluno foi encontrado";
+
+            linha.appendChild(celula);
+            corpoTabela.appendChild(linha);
+
             return;
         }
 
-        // se o array possuir alunos, apresenta todos os resgistros em formato de table.
-        console.table(alunos);
-    },
+        //percorre o array e cria uma linha pra cada aluno.
+        alunos.forEach(function (aluno) {
+            const linha = document.createElement("tr");
 
-    // apresenta os alunos convertios para o formato JSON.
 
-    exibirJson(textoJson) {
-        console.log("Alunos em formato JSON:");
-
-        // apresenta em formato texto, nao podendo mais ser um array manipulado diretamente pelo javascript
-        console.log(textoJson);
-    },
-
-    // apresenta os dados reconstruidos com o JSON.parse(),depois da conversao os dados deixam de ser apenas texto e voltam a ser valores Java Script.
-    exibirDadosRecuperados(dados) {
-        console.log("Dados reconstruidos com JSON.parse():");
-        //como dados voltou a ser um array de objetos, podemos apresentalo com console.table().
-        console.table(dados);
+        })
     }
-
-
-};
+}
