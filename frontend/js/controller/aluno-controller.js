@@ -6,61 +6,58 @@ const AlunoController = {
     //Método inicia o funcionamento da aplicação 
 
     iniciar() {
+        //solicita que a view localize os elementos HTML
+        AlunoView.inicializar();
+        //entrega uma função para a view executar quando o formulario for enviado 
 
-        //variavel que controla a repeticao de cadastros
-        let continuar = true;
+        AlunoView.configurarFormulario(
+            function (dados) {
+                AlunoController.cadastrar(dados);
+            }
+        );
+        //apresenta o estado inicial da aplicação.
 
-        //o laço sera repetido enquanto continuar for true
-        // cada repeticao o aluno podera cadastrar um novo aluno 
+        AlunoController.atualizarVizualizacao();
 
-        while (continuar) {
-
-            // solicita que a view leia os dados do usuario4
-            const dados = AlunoView.lerDados();
-
-            // Envia os dados para o model
-
+        //coordena o cadastro do aluno 
+        cadastrar(dados) {
+            // envia os dados para o model 
             const resultado = AlunoModel.cadastrar(dados);
-
-            //verifica o propriedade sucessp do resultado.
-            if (resultado.sucesso) {
-
-
-                //solicita que a view aoresente o aluno
-                AlunoView.exibirAluno(resultado.aluno);
-            } else {
-                // se resultado for false ele apresenta o erro identificado pelo model
+            //se a model encontrar algum problema , apresenta o erro e encerra estemetodo
+            if (!resultado.sucesso) {
                 AlunoView.exibirErro(resultado.mensagem);
+                return;
+            }
+            //apresenta a confirmação do cadastro.
+            AlunoView.limparFormulario();
+
+            //atualiza a tabela JSON
+
+            AlunoController.atualizarVizualizacao();
+
+            //Atualiza todas a representações da lista de alunos
+            atualizarVizualizacao(){
+                //solicita ao model a lista atual
+
+                const alunos = AlunoModel.listar();
+
+                //solicita que a view monte a tabela. 
+
+                AlunoView.exibirLista(alunos);
+                //converte o array para o texto JSON formatado
+                const textoJson = JSON.stringify(alunos, null, 2);
+
+                //solicita que a view apresente o JSON
+
+                AlunoView.ExibirJson(textoJson);
+
             }
 
-            //pergunra de o usuario deseja cadastrar um novo alunp
-            continuar = AlunoView.perguntarNovoCadastro();
-        }
+        };
+        //inicia a aplicação depois que os scrip´s forem carregados 
+        AlunoController.iniciar();
 
 
-        // esse pedaço ser executado apos o laço terminar, mostrara a lista de alunos cadastrados 
-        const alunos = AlunoModel.listar();
-        
-        
-        //envia a lista para a view
-        AlunoView.exibirLista(alunos);
 
-        // converte p array de alunos em um texto JSON
-        const textoJson = JSON.stringify(alunos, null, 2);
-
-
-        // solicita que a view apresente o texto JSON. 
-        AlunoView.exibirJson(textoJson);
-
-        //Converte o texto json novemante em um valor javascript 
-        const dadosRecuperados = JSON.parse(textoJson);
-
-        //solicita que a view apreente os dados reconstruidos 
-        AlunoView.exibirDadosRecuperados(dadosRecuperados);
     }
 
-
-};
-
-//Inicia a Aplicação 
-AlunoController.iniciar();

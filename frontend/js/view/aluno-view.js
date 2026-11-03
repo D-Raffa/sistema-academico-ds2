@@ -10,7 +10,7 @@ const AlunoView = {
             document.getElementById("form-aluno");
 
         AlunoView.elementos.ra =
-            document.getElementById("nome");
+            document.getElementById("ra");
 
         AlunoView.elementos.nome =
             document.getElementById("nome");
@@ -28,7 +28,7 @@ const AlunoView = {
             document.getElementById("mensagem");
 
         AlunoView.elementos.corpoTabela =
-            document.getElementById("corpoTabela");
+            document.getElementById("corpo-tabela-alunos");
 
         AlunoView.elementos.totalAlunos =
             document.getElementById("total-alunos");
@@ -132,7 +132,37 @@ const AlunoView = {
         alunos.forEach(function (aluno) {
             const linha = document.createElement("tr");
 
+            //organiza os valores na mesma ordem das colunas existentes no html 
 
-        })
+            const valores = [
+                aluno.id,
+                aluno.ra,
+                aluno.nome,
+                aluno.email,
+                aluno.curso,
+                aluno.turma,
+
+                //operador ternario
+                aluno.ativo ? "Ativo" : "Inativo"
+            ];
+            //cria uma celula para cada valor .
+            valores.forEach(function (valor) {
+                const celula = document.createElement("td");
+
+                //textContent insere o valor como texto 
+
+                celula.textContent = valor;
+                linha.appenChild(celula);
+
+            });
+            corpoTabela.appenChild(linha);
+
+
+        });
+    },
+
+    //apresenta o jason em texto dentro da tag pre
+    ExibirJson(textoJson) {
+        AlunoView.elementos.sadaJson.textClontent = textoJson;
     }
 }
