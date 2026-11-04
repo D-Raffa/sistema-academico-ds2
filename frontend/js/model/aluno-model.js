@@ -53,14 +53,13 @@ const AlunoModel = {
         return maiorId + 1;
     },
 
-    // valida os dados e cria um novo objeto aluno.
 
-    criar(dados, alunos) {
-        const ra = AlunoModel.normalizaTexto(dados.ra);
-        const nome = AlunoModel.normalizaTexto(dados.nome);
-        const email = AlunoModel.normalizaTexto(dados.email);
-        const curso = AlunoModel.normalizaTexto(dados.curso);
-        const turma = AlunoModel.normalizaTexto(dados.turma);
+    cadastrar(dados) {
+        const ra = AlunoModel.normalizaTexto(dados?.ra);
+        const nome = AlunoModel.normalizaTexto(dados?.nome);
+        const email = AlunoModel.normalizaTexto(dados?.email);
+        const curso = AlunoModel.normalizaTexto(dados?.curso);
+        const turma = AlunoModel.normalizaTexto(dados?.turma);
 
         //verifica os campos obrigatorios
 
@@ -73,6 +72,7 @@ const AlunoModel = {
         ) {
             return {
                 sucesso: false,
+                status: 400,
                 mensagem: "Todos os campos são obrigatorios."
             };
         }
@@ -81,6 +81,7 @@ const AlunoModel = {
         if (!AlunoModel.validarEmail(email)) {
             return {
                 sucesso: false,
+                status: 400,
                 mensagem: "Informe um e-mail válido."
             };
         }
@@ -88,6 +89,7 @@ const AlunoModel = {
         if (AlunoModel.localizarPorRa(alunos, ra)) {
             return {
                 sucesso: false,
+                status: 409,
                 mensagem: "Ja existe um aluno com esse RA"
             };
         }
@@ -101,11 +103,16 @@ const AlunoModel = {
             turma: turma,
             ativo: true
         };
+
+        alunos.push(aluno);
         //devolve o objeto para a camada service, model nao utiliza push( nem localstoreage)
         return {
             sucesso: true,
+            status: 201,
             aluno: aluno
         };
+    },
+    listar() {
+        return [...alunos];
     }
-
 };
