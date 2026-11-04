@@ -12,12 +12,16 @@
 
     <script src="./js/model/aluno-model.js" defer>
     </script>
+    <!--Carregando a SERVICE da pagina que vem logo apops a model -->
+    <script src="./js/service/aluno-service.js" defer>
+    </script>
     <!--Carregando a VIEW da pagina-->
     <script src="./js/view/aluno-view.js" defer>
     </script>
     <!--Carregando o CONTROLLER da pagina-->
     <script src="./js/controller/aluno-controller.js" defer>
     </script>
+
 </head>
 
 <body>
@@ -26,7 +30,7 @@
 
         <div class="container">
             <h1>Sistema Academico DS II</h1>
-            <p>Verssão 0.2 - cadastro de alunos com DOM e eventos</p>
+            <p>Verssão 0.3 - cadastro de alunos com DOM e eventos</p>
 
         </div>
 
@@ -52,7 +56,7 @@
                     </div>
 
                     <div class="campo">
-                        <label for="email">RA</label>
+                        <label for="email">Email</label>
                         <input type="email" id="email" name="email" placeholder="aluno@email.com" required>
                     </div>
 
@@ -68,9 +72,14 @@
                     </div>
 
                 </div>
-                <button type="submit">
-                    Cadastrar Aluno
-                </button>
+                <div class="acoes-formulario">
+                    <button type="submit">
+                        Cadastrar aluno
+                    </button>
+                    <button type="button" id="btn-limpar-dados" class="botao-secundario">
+                        Limpar dados
+                    </button>
+                </div>
 
             </form>
 

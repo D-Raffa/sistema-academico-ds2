@@ -1,4 +1,4 @@
-//controller de alunos 
+//controller de alunos v0.3
 // o controller coordena o funcionamento da aplicação
 
 const AlunoController = {
@@ -15,49 +15,78 @@ const AlunoController = {
                 AlunoController.cadastrar(dados);
             }
         );
+
+        // configurar o botao de limpeza 
+        AlunoView.configurarBotaoLimpar(
+            function () {
+                AlunoController.limparDados();
+            }
+        );
         //apresenta o estado inicial da aplicação.
 
         AlunoController.atualizarVizualizacao();
+    },
 
-        //coordena o cadastro do aluno 
-        cadastrar(dados) {
-            // envia os dados para o model 
-            const resultado = AlunoModel.cadastrar(dados);
-            //se a model encontrar algum problema , apresenta o erro e encerra estemetodo
-            if (!resultado.sucesso) {
-                AlunoView.exibirErro(resultado.mensagem);
+    //coordena o cadastro do aluno 
+    cadastrar(dados) {
+        // envia os dados para o model 
+        const resultado = AlunoModel.cadastrar(dados);
+        //se a model encontrar algum problema , apresenta o erro e encerra estemetodo
+        if (!resultado.sucesso) {
+            AlunoView.exibirErro(resultado.mensagem);
+            return;
+        }
+
+        AlunoView.exibirSucesso(
+            `Aluno ${resultado.aluno.nome} cadastrado com sucesso.`
+        );
+
+        //apresenta a confirmação do cadastro.
+        AlunoView.limparFormulario();
+        //atualiza a tabela JSON
+        AlunoController.atualizarVizualizacao();
+
+        //coordena a remoção de todoso os dados 
+        limparDados(){
+            const alunos = AlunoService.listar();
+
+            //evita solicitar confirmação quando a lista ja estiver vazia 
+            if (alunos.length === 0) {
+                AlunoView.exibirErro(
+                    "Não existem alunos para remover otario."
+
+                );
                 return;
             }
-            //apresenta a confirmação do cadastro.
-            AlunoView.limparFormulario();
+        }
+        //solicita confirmação a view
+        const confirmou = AlunoView.confirmarLimpeza();
+        if (!confirmou) {
+            return;
 
-            //atualiza a tabela JSON
+        }
 
-            AlunoController.atualizarVizualizacao();
+        // solicita que o Service remova os dados 
+        AlunoService.limpar();
+        AlunoView.exibirSucesso(
+            "Todos os alunos foram removidos."
+        );
+        AlunoController.atualizarVizualizacao();
+    },
+    //recupera os dados atuaçiza a interface
 
-            //Atualiza todas a representações da lista de alunos
-            atualizarVizualizacao(){
-                //solicita ao model a lista atual
+    atualizarVizualizacao() {
+        const alunos = AlunoService.listar();
+        AlunoView.exibirLista(alunos);
 
-                const alunos = AlunoModel.listar();
-
-                //solicita que a view monte a tabela. 
-
-                AlunoView.exibirLista(alunos);
-                //converte o array para o texto JSON formatado
-                const textoJson = JSON.stringify(alunos, null, 2);
-
-                //solicita que a view apresente o JSON
-
-                AlunoView.ExibirJson(textoJson);
-
-            }
-
-        };
-        //inicia a aplicação depois que os scrip´s forem carregados 
-        AlunoController.iniciar();
-
-
+        const textoJson = JSON.stringify(
+            alunos,
+            null,
+            2
+        );
+        AlunoView.exibirJson(textoJson);
 
     }
+};
+AlunoController.iniciar();
 

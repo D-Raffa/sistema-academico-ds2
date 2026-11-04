@@ -34,19 +34,35 @@ const AlunoModel = {
         );
     },
 
-    // realiza o cadastro dessa raça chamada Aluno
+    // calcula o proximo identificador. 
+    gerarProximoId(alunos) {
+        if (alunos.length === 0) {
+            return 1;
+        }
 
-    cadastrar(dados) {
-        // antes de validar os dados, normalizamos todos os valores, remover espaços desnecessarios e evitando valores null ou undefined
+        //map() cria um array contendo somente os IDs.
 
+        const ids = alunos.map(
+            aluno => aluno.id
+        );
+
+        //math.max encontra o maior ID.
+
+        const maiorId = Math.max(...ids);
+
+        return maiorId + 1;
+    },
+
+    // valida os dados e cria um novo objeto aluno.
+
+    criar(dados, alunos) {
         const ra = AlunoModel.normalizaTexto(dados.ra);
         const nome = AlunoModel.normalizaTexto(dados.nome);
         const email = AlunoModel.normalizaTexto(dados.email);
         const curso = AlunoModel.normalizaTexto(dados.curso);
         const turma = AlunoModel.normalizaTexto(dados.turma);
 
-        // verifica se algum campo obrigatorio vazio esta vazio
-        // o operador || significa "ou"
+        //verifica os campos obrigatorios
 
         if (
             ra === "" ||
@@ -55,64 +71,41 @@ const AlunoModel = {
             curso === "" ||
             turma === ""
         ) {
-            // em vez de mostrar a menssagem diretamente, o model devolve objeto com resultado
-
             return {
                 sucesso: false,
-                mensagem: "Todos os campos sao obrigatórios."
+                mensagem: "Todos os campos são obrigatorios."
             };
-
-
         }
+        // verifica o formato basico do email 
+
         if (!AlunoModel.validarEmail(email)) {
             return {
                 sucesso: false,
                 mensagem: "Informe um e-mail válido."
             };
         }
-
-        //verifica se ja existe um animal com o msmo RA.. 
-        if (AlunoModel.localizarPorRa(ra)) {
+        // verifica se o Ra ja é existente 
+        if (AlunoModel.localizarPorRa(alunos, ra)) {
             return {
                 sucesso: false,
-                mensagem: "Já existe um aluno com esse RA."
+                mensagem: "Ja existe um aluno com esse RA"
             };
         }
-
+        // cria um objeto depois que todas as validações forem aprovadas 
         const aluno = {
-
-            // aqui vamos usar um contador, o id encontra a quantidade de alunos e adiciona mais um 
-            id: AlunoModel.alunos.length + 1,
-
-            // dados recebidos e normalizados anteriormente
+            inde: AlunoModel.gerarProximoId(alunos),
             ra: ra,
             nome: nome,
             email: email,
             curso: curso,
             turma: turma,
-
-            //todo novo animal começa com ativo, depois vamos poder alterar o valor sem apagar definitivamente o cadastro.
             ativo: true
         };
-        AlunoModel.alunos.push(aluno);
-        // informa que o cadastro foi concluido com sucesso. 
-        // tambem devolvemos o aluno criado para que o controlle possa encaminha-lo para a view
+        //devolve o objeto para a camada service, model nao utiliza push( nem localstoreage)
         return {
             sucesso: true,
             aluno: aluno
         };
-
-
-
-    },
-
-    // devolve a lista de alunos cadastrados
-    //operado spread (...) cria um novo array contendo os mesmos alunos 
-
-    listar() {
-        return [AlunoModel.alunos];
     }
-
-
 
 };

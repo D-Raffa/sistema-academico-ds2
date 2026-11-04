@@ -1,4 +1,4 @@
-// View de alunos
+// View de alunos 0.3
 
 // a view é a responsavel pela interação do usuario 
 const AlunoView = {
@@ -33,10 +33,12 @@ const AlunoView = {
         AlunoView.elementos.totalAlunos =
             document.getElementById("total-alunos");
 
-        AlunoView.elementos.sadaJson =
+        AlunoView.elementos.saidaJson =
             document.getElementById("saida-json");
 
-
+        //nova referencia v0.3
+        AlunoView.elementos.botaoLimpar =
+            document.getElementById("btn-limpar-dados");
     },
 
     // registra uma função que sera executada quando o formulario for enviado
@@ -60,14 +62,31 @@ const AlunoView = {
         );
     },
 
+    // configira o evento click do botao limpar dados 
+    configurarBotaoLimpar(aoLimpar) {
+        AlunoView.elementos.botaoLimpar.addEventListener("click",
+            function () {
+                aoLimpar();
+            }
+        );
+    },
+    //lê os valores do formulário
+
     lerDados() {
         return {
             ra: AlunoView.elementos.ra.value,
             nome: AlunoView.elementos.nome.value,
             email: AlunoView.elementos.email.value,
             curso: AlunoView.elementos.curso.value,
-            turma: AlunoView.elementos.curso.value
+            turma: AlunoView.elementos.turma.value
         };
+    },
+
+    // solicita uma comfirmação antes de remover os dados
+    confirmarLimpeza(){
+        return confirm(
+            "Deseja remover todos os alunos cadastrados ?"
+        );
     },
 
     //Apresenta um mensagem de sucesso. 
@@ -90,7 +109,7 @@ const AlunoView = {
             "mensagem erro";
     },
 
-    //limpa od campos depois de um cadastro bem sucedido
+    //limpa os campos depois de um cadastro bem sucedido
     limparFormulario() {
         AlunoView.elementos.formulario.reset();
 
