@@ -45,20 +45,20 @@ const AlunoController = {
         AlunoView.limparFormulario();
         //atualiza a tabela JSON
         AlunoController.atualizarVizualizacao();
+    },
+    //coordena a remoção de todoso os dados 
+    limparDados() {
+        const alunos = AlunoService.listar();
 
-        //coordena a remoção de todoso os dados 
-        limparDados(){
-            const alunos = AlunoService.listar();
+        //evita solicitar confirmação quando a lista ja estiver vazia 
+        if (alunos.length === 0) {
+            AlunoView.exibirErro(
+                "Não existem alunos para remover otario."
 
-            //evita solicitar confirmação quando a lista ja estiver vazia 
-            if (alunos.length === 0) {
-                AlunoView.exibirErro(
-                    "Não existem alunos para remover otario."
-
-                );
-                return;
-            }
+            );
+            return;
         }
+
         //solicita confirmação a view
         const confirmou = AlunoView.confirmarLimpeza();
         if (!confirmou) {
