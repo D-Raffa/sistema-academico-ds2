@@ -3,19 +3,18 @@
 //backend: http://localhost:3000
 
 const cabecalhosCors = {
-    "Acces-Control-Allow-Origin": "*",
-    "Acces-Control-Allow-Mtethods": "GET, POST, OPTIONS",
-    "Acces-Control-Allow-Headers": "Content-Type"
+    "Access-Control-Allow-Origin": "*",
+    "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+    "Access-Control-Allow-Headers": "Content-Type"
 };
 
 //envia uma resposta no formato Json
-
 export function enviarJson(res, status, dados) {
     const textoJson = JSON.stringify(dados, null, 2);
 
     res.writeHead(status, {
         "Content-Type": "application/json; charset=utf-8",
-        ...cabecalhoCors
+        ...cabecalhosCors
     });
     res.end(textoJson);
 }
@@ -30,9 +29,11 @@ export function enviarSemConteudo(res) {
 export function lerCorpoJson(req) {
     return new Promise((resolve, reject) => {
         let corpo = "";
+
         req.on("data", parte => {
             corpo += parte;
         });
+
         req.on("end", () => {
             if (corpo.trim() === "") {
                 resolve({});
@@ -49,7 +50,5 @@ export function lerCorpoJson(req) {
         req.on("error", erro => {
             reject(erro);
         });
-
     });
 }
-

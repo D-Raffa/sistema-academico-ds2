@@ -1,6 +1,5 @@
 * {
     box-sizing: border-box;
-
 }
 
 /*configuração da pagina*/
@@ -26,7 +25,6 @@ body {
 
 .cabecalho h1 {
     margin: 0;
-
 }
 
 .cabecalho p {
@@ -45,14 +43,14 @@ main.container {
     box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
 }
 
-cartao hw {
+.cartao h2 {
     margin-top: 0;
     color: #0f3d66;
 }
 
 .grade-formulario {
     display: grid;
-    grid-template-columns: repeat(auto-flit, minmax(220px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
     gap: 16px;
     margin-bottom: 20px;
 }
@@ -75,7 +73,7 @@ cartao hw {
     font: inherit;
 }
 
-.capo input:focus {
+.campo input:focus {
     border-color: #0f3d66;
     outline: 3px solid rgba(15, 61, 102, 0.15);
 }
@@ -92,7 +90,6 @@ button {
 
 button:hover {
     background-color: #0b2f50;
-
 }
 
 .mensagem {
@@ -118,13 +115,11 @@ button:hover {
 
 .tabela-responsiva {
     overflow-x: auto;
-
 }
 
 table {
     width: 100%;
     border-collapse: collapse;
-
 }
 
 th,
@@ -137,7 +132,6 @@ td {
 th {
     background-color: #0f3d66;
     color: #ffffff;
-
 }
 
 tbody tr:nth-child(even) {

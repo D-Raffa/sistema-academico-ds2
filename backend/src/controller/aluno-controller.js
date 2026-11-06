@@ -1,6 +1,6 @@
 //controller do backend
 
-import AlunoModel from "../model/aluno-=model.js";
+import AlunoModel from "../model/aluno-model.js";
 
 import {
     enviarJson,
@@ -12,11 +12,12 @@ const AlunoController = {
         const alunos = AlunoModel.listar();
 
         enviarJson(res, 200, {
-            total: alunos.legth,
+            total: alunos.length,
             dados: alunos
         });
     },
-    //cadastra um novo aluno 
+
+    //cadastra um novo aluno
     async cadastrar(req, res) {
         try {
             const dados = await lerCorpoJson(req);
@@ -30,17 +31,18 @@ const AlunoController = {
                 });
                 return;
             }
+
             enviarJson(res, resultado.status, {
                 sucesso: true,
-                mensagem: " Aluno cadastrado com sucesso."
+                mensagem: "Aluno cadastrado com sucesso."
             });
         } catch (erro) {
-
             enviarJson(res, 400, {
                 sucesso: false,
-                mensagem: " O corpo da requisiçãop contem um JSON invalido"
+                mensagem: "O corpo da requisição contem um JSON invalido"
             });
         }
     }
 };
+
 export default AlunoController;

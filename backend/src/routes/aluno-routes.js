@@ -1,6 +1,5 @@
-// importa a controller de alunos 
-
-import AlunoController from " ../controller/aluno-controller.js";
+// importa a controller de alunos
+import AlunoController from "../controller/aluno-controller.js";
 
 import {
     enviarJson,
@@ -15,21 +14,27 @@ export async function tratarRotas(req, res) {
 
     const caminho = url.pathname;
     const metodo = req.method;
-    if (metodo == "GET" && caminho === "/api/health") {
+
+    // responde o preflight do CORS (o navegador envia antes do POST com JSON)
+    if (metodo === "OPTIONS") {
+        enviarSemConteudo(res);
+        return true;
+    }
+
+    if (metodo === "GET" && caminho === "/api/health") {
         enviarJson(res, 200, {
             status: "ok",
             mensagem: "Servidor funcionando"
         });
         return true;
-
     }
 
-    if (metodo === "GET" && caminho === "api/alunos") {
+    if (metodo === "GET" && caminho === "/api/alunos") {
         AlunoController.listar(req, res);
         return true;
-
     }
-    if (metodo === "POST" && caminho === "api/alunos") {
+
+    if (metodo === "POST" && caminho === "/api/alunos") {
         await AlunoController.cadastrar(req, res);
         return true;
     }

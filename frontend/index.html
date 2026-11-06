@@ -9,34 +9,24 @@
     <link rel="stylesheet" href="css/estilo.css">
 
     <!--Carregando o MODEL da pagina-->
-
-    <script src="./js/model/aluno-model.js" defer>
-    </script>
-    <!--Carregando a SERVICE da pagina que vem logo apops a model -->
-    <script src="./js/service/aluno-service.js" defer>
-    </script>
+    <script src="./js/model/aluno-model.js" defer></script>
+    <!--Carregando a SERVICE da pagina que vem logo apos a model -->
+    <script src="./js/service/aluno-service.js" defer></script>
     <!--Carregando a VIEW da pagina-->
-    <script src="./js/view/aluno-view.js" defer>
-    </script>
+    <script src="./js/view/aluno-view.js" defer></script>
     <!--Carregando o CONTROLLER da pagina-->
-    <script src="./js/controller/aluno-controller.js" defer>
-    </script>
-
+    <script src="./js/controller/aluno-controller.js" defer></script>
 </head>
 
 <body>
 
     <header class="cabecalho">
-
         <div class="container">
             <h1>Sistema Academico DS II</h1>
-            <p>Verssão 0.3 - cadastro de alunos com DOM e eventos</p>
-
+            <p>Versão 0.3 - cadastro de alunos com DOM e eventos</p>
         </div>
-
-
-
     </header>
+
     <main class="container">
         <section class="cartao">
             <h2>Cadastro de aluno</h2>
@@ -72,6 +62,7 @@
                     </div>
 
                 </div>
+
                 <div class="acoes-formulario">
                     <button type="submit">
                         Cadastrar aluno
@@ -80,18 +71,16 @@
                         Limpar dados
                     </button>
                 </div>
-
             </form>
 
+            <p id="mensagem" class="mensagem"></p>
         </section>
 
         <section class="cartao">
 
             <div class="titulo-secao">
-                <h2>
-                    Alunos cadastrados
-                </h2>
-
+                <h2>Alunos cadastrados</h2>
+                <span id="total-alunos">Total: 0</span>
             </div>
 
             <div class="tabela-responsiva">
@@ -102,14 +91,13 @@
                             <th>RA</th>
                             <th>Nome</th>
                             <th>E-mail</th>
+                            <th>Curso</th>
                             <th>Turma</th>
                             <th>Situação</th>
                         </tr>
                     </thead>
                     <tbody id="corpo-tabela-alunos"></tbody>
                 </table>
-
-
             </div>
 
         </section>
