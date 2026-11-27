@@ -1,96 +1,120 @@
-//controller de alunos v0.3
+//controller de alunos 
 // o controller coordena o funcionamento da aplicação
 
 const AlunoController = {
 
-    //Método inicia o funcionamento da aplicação
-    iniciar() {
+    //Método inicia o funcionamento da aplicação assincrona, consultando o backend
+    async iniciar() {
         //solicita que a view localize os elementos HTML
-        AlunoView.inicializar();
+        AlunoView.iniciar();
 
         //entrega uma função para a view executar quando o formulario for enviado
         AlunoView.configurarFormulario(
-            function (dados) {
-                AlunoController.cadastrar(dados);
-            }
+          AlunoController.cadastrar
         );
 
-        // configurar o botao de limpeza
-        AlunoView.configurarBotaoLimpar(
-            function () {
-                AlunoController.limparDados();
-            }
+       // informa que os dados estao sendo carregados 
+       AlunoView.exibirMensagem(
+        "Carregando alunos... ",
+        "informação"
+       );
+
+       try {
+        //consulta os alunos existentes no servidor
+        await AlunoController.atualizarVizualizacao();
+
+        AlunoView.exibirMensagem (
+            "Dados carregados com sucesso.",
+            "sucesso"
+        );
+       } catch (erro) {
+        AlunoView.exibirMensagem(
+            erro.message,
+            "erro"
         );
 
-        //apresenta o estado inicial da aplicação.
-        AlunoController.atualizarVizualizacao();
+        }
+
     },
 
-    //coordena o cadastro do aluno
-    cadastrar(dados) {
-        // envia os dados para o service (que usa o model e salva no localStorage)
-        const resultado = AlunoService.cadastrar(dados);
+    //executa o cadastro do aluno
+    async cadastrar(evento) {
+       //evita o recarregamento da pagina 
 
-        //se houver algum problema, apresenta o erro e encerra este metodo
-        if (!resultado.sucesso) {
-            AlunoView.exibirErro(resultado.mensagem);
+       evento.preventDefault();
+
+       //solicita a view os valores do forms
+
+       const dadosInformados = AlunoView.lerDados();
+
+       // Encaminha os dados para a validação inicial 
+       const validacao = AlunoModel.validar(
+        dadosInformados
+       );
+
+        //interrompe o processo caso a validação do frontend encontre um problema 
+        if (!validacao.sucesso) {
+            AlunoView.exibirMensagem(validacao.mensagem,
+                "erro"
+            );
+
             return;
         }
 
-        //apresenta a confirmação do cadastro.
-        AlunoView.exibirSucesso(
-            `Aluno ${resultado.aluno.nome} cadastrado com sucesso.`
+
+    // desabilita temporariamente o botao 
+    AlunoView.alterarEstadoFormulario(true);
+
+    AlunoView.exibirMensagem(
+        "Enviando os dados para o servidor...",
+        "informação"
+    );
+
+    try {
+
+        //envia o aluno para o backend
+        const resultado =
+        await AlunoService.cadastrar(
+            validacao.dados
         );
 
+        //consulta novamente a lista do seervidor
+
+        await AlunoController.atualizarVizualizacao();
+
+        //limpa o formulario
         AlunoView.limparFormulario();
 
-        //atualiza a tabela e o JSON
-        AlunoController.atualizarVizualizacao();
+        //Apresenta uma mensagem devolvida pela API
+        AlunoView.exibirMensagem(
+            resultado.mensagem,
+            "sucesso"
+        );
+    }catch (erro) {
+
+        //apresenta erros de validação da API
+        AlunoView.exibirMensagem(
+            erro.menssage,
+            "erro"
+        );
+        } finally {
+        // o bloco finally sempre sera executado 
+        AlunoView.alterarEstadoFormulario(false);
+        }
     },
 
-    //coordena a remoção de todos os dados
-    limparDados() {
-        const alunos = AlunoService.listar();
+      //consulta os dados na API e atualiza a view
+        async atualizarVizualizacao() {
+            const alunos = await AlunoService.listar();
 
-        //evita solicitar confirmação quando a lista ja estiver vazia
-        if (alunos.length === 0) {
-            AlunoView.exibirErro(
-                "Não existem alunos para remover."
-            );
-            return;
+            // atualiza a tabela
+
+            AlunoView.exibirLista(alunos);
+            //atualiza a apresenteção em JSON
+
+            AlunoView.exibirJson(alunos);
         }
+    };
 
-        //solicita confirmação a view
-        const confirmou = AlunoView.confirmarLimpeza();
-
-        if (!confirmou) {
-            return;
-        }
-
-        // solicita que o Service remova os dados
-        AlunoService.limpar();
-
-        AlunoView.exibirSucesso(
-            "Todos os alunos foram removidos."
-        );
-
-        AlunoController.atualizarVizualizacao();
-    },
-
-    //recupera os dados e atualiza a interface
-    atualizarVizualizacao() {
-        const alunos = AlunoService.listar();
-
-        AlunoView.exibirLista(alunos);
-
-        const textoJson = JSON.stringify(
-            alunos,
-            null,
-            2
-        );
-
-        AlunoView.exibirJson(textoJson);
-    }
-};
-
-AlunoController.iniciar();
+    //inicia a aplicação 
+    AlunoController.iniciar();

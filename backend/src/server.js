@@ -1,6 +1,6 @@
 //importa o modulo nativo do Node.js
 import http from "node:http";
-import { tratarRotas } from "./routes/aluno.routes.js";
+import { tratarRotas } from "./routes/aluno-routes.js";
 import { enviarJson } from "./utils/http.js";
 
 // define a porta do servidor que sera executado

@@ -173,3 +173,20 @@ pre {
 .botao-secundario:hover {
     background-color: #475569;
 }
+
+button:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+}
+
+.mensagem.informacao {
+    color:#1d4ed8;
+}
+
+.mensagem.sucesso {
+    color: #15803d;
+}
+
+.mensagem.erro{
+    color: #b91c1c;
+}

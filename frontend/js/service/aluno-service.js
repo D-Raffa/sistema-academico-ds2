@@ -1,80 +1,86 @@
-//Service Alunos
-//o service coordena a utilização do model e a persitencia dos dados
-// nesta versao vamos usar localstorage
+// Aluno Service é responsavel pela comunicação entre frontend e a API
+//Controller nao precisa conhecer os detalhes do fentch(), ou conversao JSON
+
 const AlunoService = {
-    // nome utilizado para armazenar os alunos dentro do local storage
-    CHAVE_STORAGE: "sistema-academico-ds2:alunos",
+    // Endereço base dos endpoints relacionados a alunos 
 
-    //recupera os alunos armazenados
-    listar() {
-        const textoJson = localStorage.getItem(
-            AlunoService.CHAVE_STORAGE
-        );
-
-        // se nao houver nada armazenado, devolve um array vazio.
-        if (textoJson === null) {
-            return [];
-        }
-
-        //try permite tentar executar uma operação que pode gerar erro .
-        // JSON.parse() gera erro quando recebe json invalido
-        try {
-            const dados = JSON.parse(textoJson);
-
-            //confirma se o resultado realmente é um array
-            if (!Array.isArray(dados)) {
-                return [];
-            }
-            return dados;
-        } catch (erro) {
-            //se o conteudo estiver corrompido, remove o valor invalido
-            localStorage.removeItem(
-                AlunoService.CHAVE_STORAGE
+    URL_API: "http://localhost:3000/api/alunos",
+    //processa uma respopsta recebida da APi.
+   async processarResposta(resposta) {
+    let resultado;
+    try {
+        resultado = await resposta.json();
+    } catch (erro) {
+            // este erro ocorrerá se o servidor não devolver uma resposta JSON valida.
+            throw new Error (
+                "O servidor retornou uma resposta inválida."
             );
-            return [];
         }
-    },
-
-    //converte o array para JSON e salva no navegador
-    salvar(alunos) {
-        const textoJson = JSON.stringify(alunos);
-
-        localStorage.setItem(
-            AlunoService.CHAVE_STORAGE,
-            textoJson
+         // A propriedade esta ok e sera verdadeira para respostas entre 200 e 299.
+    if (!resposta.ok) {
+        // u8tiliza a mensagem enviada pela API. Se ela não existir, utiliza uma mensagem generica
+        throw new Error(
+            resultado.mensagem ||
+            "Não foi possivel concluir a operação."
         );
-    },
-
-    //coordena o cadastro de um aluno
-    cadastrar(dados) {
-        //recupera a lista atual
-        const alunos = AlunoService.listar();
-
-        //solicita ao model a validação da criação
-        const resultado = AlunoModel.criar(
-            dados,
-            alunos
-        );
-
-        // se o model indentificar um problema, devolve o mesmo resultado ao controller
-        if (!resultado.sucesso) {
-            return resultado;
-        }
-
-        //adiciona o aluno criado ao array
-        alunos.push(resultado.aluno);
-
-        //salva o array atualizado
-        AlunoService.salvar(alunos);
-
-        // devolve o resultado ao controller
+    }
+    // devolve o objeto javascript para quem chamou a Service 
         return resultado;
+   
     },
 
-    //remove toda a lista armazenada.
-    limpar() {
-        localStorage.removeItem(
-            AlunoService.CHAVE_STORAGE
-        );
+    // executa uma requisição e trata possiveis problemas de conexão com a intrernet 
+    async requisitar (opcoes = {}) {
+        let resposta;
+
+        try {
+            //fentch() envia a requisição para a API
+            //o segundo argumento contem as opçoes,como metodo, cabeçalho e corpo
+
+            resposta = await fetch (
+                AlunoService.URL_API,
+                opcoes  
+            );
+        }catch (erro) {
+            // esse bloco sera executado quando nao por póssivel estabelecer uma comunicação 
+            //servidor desligado, endereço incorreto, problema de rede, bloqueios CORS
+
+            throw new Error (
+                "Não foi possivel conectar ao servidor."
+            );
+        }
+
+        // Depois de receber a resposta, encaminhamos seu processamento para outro método
+
+        return AlunoService.processarResposta(resposta);
+    },
+
+    // solicita a lista de alunos
+    //como Get é o metodo padrao fetch(), poderiamos omitir a propriedade method
+
+    async listar () {
+        const resultado = await AlunoService.requisitar({
+            method: "GET",
+            //informa que o cliente espera receber um JSON.
+            headers: {
+                "Accept": "application/json"
+            }
+        });
+
+        // Api retorna...
+
+        return resultado.dados;
+    },
+
+    // Envia os dados de um novo aluno para a API. 
+    async cadastrar(aluno) {
+        return AlunoService.requisitar({
+    method: "POST",
+    headers: {
+        "Accept": "application/json",
+        "Content-Type": "application/json"
+    },
+    body: JSON.stringify(aluno)
+});
     }
 };

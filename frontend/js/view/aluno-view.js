@@ -1,69 +1,50 @@
-// View de alunos 0.3
+// View de alunos 
 
 // a view é a responsavel pela interação do usuario
 const AlunoView = {
     elementos: {},
 
-    inicializar() {
+    iniciar() {
         AlunoView.elementos.formulario =
-            document.getElementById("form-aluno");
+            document.querySelector("#form-aluno");
 
         AlunoView.elementos.ra =
-            document.getElementById("ra");
+            document.querySelector("#ra");
 
         AlunoView.elementos.nome =
-            document.getElementById("nome");
+            document.querySelector("#nome");
 
         AlunoView.elementos.email =
-            document.getElementById("email");
+            document.querySelector("#email");
 
         AlunoView.elementos.curso =
-            document.getElementById("curso");
+            document.querySelector("#curso");
 
-        AlunoView.elementos.turma =
-            document.getElementById("turma");
+       AlunoView.elementos.turma =
+            document.querySelector("#turma");
 
         AlunoView.elementos.mensagem =
-            document.getElementById("mensagem");
+            document.querySelector("#mensagem");
 
         AlunoView.elementos.corpoTabela =
-            document.getElementById("corpo-tabela-alunos");
-
-        AlunoView.elementos.totalAlunos =
-            document.getElementById("total-alunos");
+            document.querySelector("#corpo-tabela-alunos");
 
         AlunoView.elementos.saidaJson =
-            document.getElementById("saida-json");
+            document.querySelector("#saida-json");
 
-        //nova referencia v0.3
-        AlunoView.elementos.botaoLimpar =
-            document.getElementById("btn-limpar-dados");
+        AlunoView.elementos.botaoSalvar =
+            document.querySelector("#botao-salvar");
+
+        AlunoView.elementos.total = document.querySelector("#total-alunos");
+
     },
 
     // registra uma função que sera executada quando o formulario for enviado
     configurarFormulario(aoEnviar) {
         AlunoView.elementos.formulario.addEventListener(
             "submit",
-            function (evento) {
-                //impede o comportamento padrao do formulario
-                evento.preventDefault();
-
-                //Lê os valores atuais do formulario
-                const dados = AlunoView.lerDados();
-
-                //Envia os dados para a função fornecida pelo Controller
-                aoEnviar(dados);
-            }
-        );
-    },
-
-    // configura o evento click do botao limpar dados
-    configurarBotaoLimpar(aoLimpar) {
-        AlunoView.elementos.botaoLimpar.addEventListener(
-            "click",
-            function () {
-                aoLimpar();
-            }
+            aoEnviar
+            
         );
     },
 
@@ -78,96 +59,117 @@ const AlunoView = {
         };
     },
 
-    // solicita uma comfirmação antes de remover os dados
-    confirmarLimpeza() {
-        return confirm(
-            "Deseja remover todos os alunos cadastrados ?"
-        );
-    },
+    exibirMensagem(mensagem, tipo) {
+    AlunoView.elementos.mensagem.textContent = mensagem;
+    AlunoView.elementos.mensagem.className = `mensagem ${tipo}`;
+},
 
-    //Apresenta um mensagem de sucesso.
-    exibirSucesso(mensagem) {
-        AlunoView.elementos.mensagem.textContent = mensagem;
 
-        //define as classe usadas no CSS
-        AlunoView.elementos.mensagem.className =
-            "mensagem sucesso";
-    },
+ // cria uma celula da tabela
 
-    //Apresenta uma mensagem de Erro
-    exibirErro(mensagem) {
-        AlunoView.elementos.mensagem.textContent = mensagem;
+    criarCelula(valor) {
+        const celula = document.createElement("td");
 
-        AlunoView.elementos.mensagem.className =
-            "mensagem erro";
-    },
+        celula.textContent = valor;
 
-    //limpa os campos depois de um cadastro bem sucedido
-    limparFormulario() {
-        AlunoView.elementos.formulario.reset();
-
-        //devolve o foco ao campo RA para facilitar o proximo cadastro
-        AlunoView.elementos.ra.focus();
+        return celula;
     },
 
     //apresenta a lista de alunos na tabela
     exibirLista(alunos) {
-        const corpoTabela = AlunoView.elementos.corpoTabela;
+        
+        // remove as linhas exibidas anteriormente
+        
+        AlunoView.elementos.total.textContent = `Total: ${alunos.length}`;
 
-        //remove as linhas apresentadas anteriormente.
-        corpoTabela.textContent = "";
 
-        //atualiza a quantidade de alunos
-        AlunoView.elementos.totalAlunos.textContent =
-            `Total: ${alunos.length}`;
+        AlunoView.elementos.corpoTabela.innerHTML = "";
 
-        //se nao houver alunos, cria uma linha informativa.
+        // se o array estiver vazio, cria uma linha informando que nao existem alunos
+
         if (alunos.length === 0) {
             const linha = document.createElement("tr");
             const celula = document.createElement("td");
 
             celula.colSpan = 7;
-            celula.textContent =
-                "Nenhum aluno foi encontrado";
+            celula.textContent = 
+            "Nenhum aluno foi cadastrado.";
 
             linha.appendChild(celula);
-            corpoTabela.appendChild(linha);
 
+            AlunoView.elementos.corpoTabela.appendChild(
+                linha
+            );
             return;
         }
 
-        //percorre o array e cria uma linha pra cada aluno.
-        alunos.forEach(function (aluno) {
-            const linha = document.createElement("tr");
+// cria uma linha para cada aluno recebido 
+        alunos.forEach(aluno => {
+           const linha = document.createElement("tr");
+           
+           linha.appendChild (
+            AlunoView.criarCelula(aluno.id)
+        );
 
-            //organiza os valores na mesma ordem das colunas existentes no html
-            const valores = [
-                aluno.id,
-                aluno.ra,
-                aluno.nome,
-                aluno.email,
-                aluno.curso,
-                aluno.turma,
+        linha.appendChild(
+            AlunoView.criarCelula(aluno.ra)
+        );
 
-                //operador ternario
-                aluno.ativo ? "Ativo" : "Inativo"
-            ];
+        linha.appendChild(
+            AlunoView.criarCelula(aluno.nome)
+        );
 
-            //cria uma celula para cada valor .
-            valores.forEach(function (valor) {
-                const celula = document.createElement("td");
+        linha.appendChild(
+            AlunoView.criarCelula(aluno.email)
+        );
 
-                //textContent insere o valor como texto
-                celula.textContent = valor;
-                linha.appendChild(celula);
-            });
+        linha.appendChild(
+            AlunoView.criarCelula(aluno.curso)
+        );
 
-            corpoTabela.appendChild(linha);
+        linha.appendChild(
+            AlunoView.criarCelula(aluno.turma)
+        );
+        
+        linha.appendChild(
+            AlunoView.criarCelula(
+                aluno.ativo ? "sim" : "não"
+            )
+        );
+
+        AlunoView.elementos.corpoTabela.appendChild(
+            linha
+        );
+
         });
     },
+    //Exibe os alunos no formato Json
 
-    //apresenta o json em texto dentro da tag pre
-    exibirJson(textoJson) {
-        AlunoView.elementos.saidaJson.textContent = textoJson;
+    exibirJson(alunos){
+        AlunoView.elementos.saidaJson.textContent = JSON.stringify(alunos, null, 2);
+    },
+
+    // limpa os campos depois de um cadastro
+
+    limparFormulario() {
+        AlunoView.elementos.formulario.reset();
+
+        //devolve o foco para o campo RA
+
+        AlunoView.elementos.ra.focus();
+    },
+
+    //Altera o estado do formulario durantre uma operação assincropna 
+
+    alterarEstadoFormulario(processando) {
+
+        //impede varios envios enquanto a requisição estiver em andamento 
+
+        AlunoView.elementos.botaoSalvar.disabled = processando;
+
+        // modifica o texto apresentado no botao 
+
+        AlunoView.elementos.botaoSalvar.textContent = processando ? "Salvando..." : "Cadastrar Aluno";
     }
+
 };
