@@ -2,47 +2,41 @@
 
 import AlunoModel from "../model/aluno-model.js";
 
-import {
-    enviarJson,
-    lerCorpoJson
-} from "../utils/http.js";
-
 const AlunoController = {
+
+
     listar(req, res) {
+        // solicita a lista ao model
+    
         const alunos = AlunoModel.listar();
 
-        enviarJson(res, 200, {
-            total: alunos.length,
-            dados: alunos
-        });
+        //envia uma resposta 
+       return res.status(200).json({
+        total: alunos.length,
+        dados: alunos
+       });
     },
 
     //cadastra um novo aluno
-    async cadastrar(req, res) {
-        try {
-            const dados = await lerCorpoJson(req);
+  cadastrar (req, res) {
 
-            const resultado = AlunoModel.cadastrar(dados);
+    const dados = req.body;
 
-            if (!resultado.sucesso) {
-                enviarJson(res, resultado.status, {
-                    sucesso: false,
-                    mensagem: resultado.mensagem
-                });
-                return;
-            }
+    //verifica se a model encontrou algum problema na validação 
 
-            enviarJson(res, resultado.status, {
-                sucesso: true,
-                mensagem: "Aluno cadastrado com sucesso."
-            });
-        } catch (erro) {
-            enviarJson(res, 400, {
-                sucesso: false,
-                mensagem: "O corpo da requisição contem um JSON invalido"
-            });
-        }
+    if (!resultado.sucesso){
+        return res.status (resultado.status).json({
+            sucesso: false,
+            mensagem: resultado.mensagem
+        });
     }
+
+    return res.status(201).json({
+        sucesso: true,
+        mensagem: "Aluno cadastrado com sucesso.",
+        dados: resultado.aluno
+    });
+  }
 };
 
 export default AlunoController;

@@ -1,43 +1,28 @@
-// importa a controller de alunos
-import AlunoController from "../controller/aluno-controller.js";
+// importa o Express para criar um router 
 
-import {
-    enviarJson,
-    enviarSemConteudo
-} from "../utils/http.js";
+import express from "express";
 
-export async function tratarRotas(req, res) {
-    const url = new URL(
-        req.url,
-        `http://${req.headers.host || "localhost"}`
-    );
+// importa o controller de alunos 
 
-    const caminho = url.pathname;
-    const metodo = req.method;
+import AlunoController
+from "../controller/aluno-controller.js";
 
-    // responde o preflight do CORS (o navegador envia antes do POST com JSON)
-    if (metodo === "OPTIONS") {
-        enviarSemConteudo(res);
-        return true;
-    }
+// cria um roteador especifico para alunos 
 
-    if (metodo === "GET" && caminho === "/api/health") {
-        enviarJson(res, 200, {
-            status: "ok",
-            mensagem: "Servidor funcionando"
-        });
-        return true;
-    }
+const router = express.Router();
+//Rota de listagem 
 
-    if (metodo === "GET" && caminho === "/api/alunos") {
-        AlunoController.listar(req, res);
-        return true;
-    }
+router.get(
+    "/",
+    AlunoController.listar
+);
 
-    if (metodo === "POST" && caminho === "/api/alunos") {
-        await AlunoController.cadastrar(req, res);
-        return true;
-    }
+// rota de cadastro 
+router.post(
+    "/",
+    AlunoController.cadastrar 
+);
 
-    return false;
-}
+//Exporta o router para o app.js
+
+export default router ;

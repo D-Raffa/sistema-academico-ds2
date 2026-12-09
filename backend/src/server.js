@@ -1,34 +1,19 @@
-//importa o modulo nativo do Node.js
-import http from "node:http";
-import { tratarRotas } from "./routes/aluno-routes.js";
-import { enviarJson } from "./utils/http.js";
+// importa a aplicação Express configurada no arquivo app.js; 
 
-// define a porta do servidor que sera executado
+import app from "./app.js";
+
+// utiliza a porta definida pelo ambiente ou a porta 3000 durante o desenvolvimento 
+
 const PORTA = Number(process.env.PORT) || 3000;
+
+//permite conexões externas 
 
 const HOST = "0.0.0.0";
 
-const servidor = http.createServer(async (req, res) => {
-    try {
-        const rotaEncontrada = await tratarRotas(req, res);
-
-        if (!rotaEncontrada) {
-            enviarJson(res, 404, {
-                sucesso: false,
-                mensagem: "Rota não encontrada"
-            });
-        }
-    } catch (erro) {
-        console.error("Erro interno do servidor:", erro);
-        enviarJson(res, 500, {
-            sucesso: false,
-            mensagem: "Erro interno do servidor."
-        });
-    }
-});
-
-servidor.listen(PORTA, HOST, () => {
+//inicia a aplicação Express.
+app.listen(PORTA, HOST, () => {
     console.log(
-        `Servidor disponivel em http://localhost:${PORTA}`
+        `Servidor Express disponivel em`+
+        `http://localhost:${PORTA}`
     );
 });
