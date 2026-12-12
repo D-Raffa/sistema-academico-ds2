@@ -5,7 +5,7 @@ import express from "express";
 // importa o controller de alunos 
 
 import AlunoController
-from "../controller/aluno-controller.js";
+    from "../controller/aluno-controller.js";
 
 // cria um roteador especifico para alunos 
 
@@ -17,12 +17,26 @@ router.get(
     AlunoController.listar
 );
 
+router.get(
+    "/:id",
+    AlunoController.buscarPorId
+);
+
 // rota de cadastro 
 router.post(
     "/",
-    AlunoController.cadastrar 
+    AlunoController.cadastrar
 );
 
+router.put(
+    "/:id",
+    AlunoController.atualizar
+);
+
+router.delete(
+    "/:id",
+    AlunoController.remover
+);
 //Exporta o router para o app.js
 
-export default router ;
+export default router;

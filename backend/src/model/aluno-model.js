@@ -3,9 +3,10 @@
 // validacoes
 // regras de cadastro
 
+const alunos = [];
+
 const AlunoModel = {
     //Array que armazena temporariamente os alunos cadastrados
-    alunos: [],
 
     //padroniza um valor textual antes de utiliza-lo
     //String(valor) garante que o valor seja convertido para texto
@@ -23,24 +24,48 @@ const AlunoModel = {
         return email.includes("@") && email.includes(".");
     },
 
+    converterId(id) {
+        const idNumerico = Number(id);
+
+        if (
+            !Number.isInteger(idNumerico) ||
+            idNumerico <= 0
+        ) {
+            return null;
+        }
+        return idNumerico;
+    },
+
+    localizarIndicePorId(id) {
+        const idNumerico = AlunoModel.converterId(id);
+
+        if (idNumerico === null) {
+            return -1;
+        }
+
+        return alunos.findIndex(
+            aluno => aluno.id === idNumerico
+        );
+    },
+
     // procura o aluno pelo RA
     //metodo find() percorre o array ate encontrar
-    localizarPorRa(ra) {
-        return AlunoModel.alunos.find(
-            aluno => aluno.ra === ra
+    localizarPorRa(ra, idIgnorado = null) {
+        return alunos.find(
+            aluno =>
+                aluno.ra === ra &&
+                aluno.id !== idIgnorado
         );
     },
 
     // calcula o proximo identificador
-    gerarProximoId(alunos) {
+    gerarProximoId() {
         if (alunos.length === 0) {
             return 1;
         }
 
         //map() cria um array contendo somente os IDs
-        const ids = alunos.map(
-            aluno => aluno.id
-        );
+        const ids = alunos.map(aluno => aluno.id);
 
         //Math.max encontra o maior ID
         const maiorId = Math.max(...ids);
@@ -48,20 +73,24 @@ const AlunoModel = {
         return maiorId + 1;
     },
 
-    cadastrar(dados) {
-        const ra = AlunoModel.normalizaTexto(dados?.ra);
-        const nome = AlunoModel.normalizaTexto(dados?.nome);
-        const email = AlunoModel.normalizaTexto(dados?.email);
-        const curso = AlunoModel.normalizaTexto(dados?.curso);
-        const turma = AlunoModel.normalizaTexto(dados?.turma);
+    ValidarDados(dados, idIgnorado = null) {
 
+        const alunoValidado = {
+            ra: AlunoModel.normalizaTexto(dados?.ra),
+            nome: AlunoModel.normalizaTexto(dados?.nome),
+
+            email: AlunoModel.normalizaTexto(dados?.email),
+
+            curso: AlunoModel.normalizaTexto(dados?.curso),
+            turma: AlunoModel.normalizaTexto(dados?.turma)
+        }
         //verifica os campos obrigatorios
         if (
-            ra === "" ||
-            nome === "" ||
-            email === "" ||
-            curso === "" ||
-            turma === ""
+            alunoValidado.ra === "" ||
+            alunoValidado.nome === "" ||
+            alunoValidado.email === "" ||
+            alunoValidado.curso === "" ||
+            alunoValidado.turma === ""
         ) {
             return {
                 sucesso: false,
@@ -71,7 +100,7 @@ const AlunoModel = {
         }
 
         // verifica o formato basico do email
-        if (!AlunoModel.validarEmail(email)) {
+        if (!AlunoModel.validarEmail(alunoValidado.email)) {
             return {
                 sucesso: false,
                 status: 400,
@@ -80,36 +109,120 @@ const AlunoModel = {
         }
 
         // verifica se o RA ja existe
-        if (AlunoModel.localizarPorRa(ra)) {
+        if (AlunoModel.localizarPorRa(alunoValidado.ra, idIgnorado)) {
             return {
                 sucesso: false,
                 status: 409,
                 mensagem: "Ja existe um aluno com esse RA"
             };
         }
+        return {
+            sucesso: true,
+            dados: alunoValidado
+        };
+
+    },
+    cadastrar(dados) {
+        const validacao = AlunoModel.ValidarDados(dados);
+
+        if (!validacao.sucesso) {
+            return validacao;
+        }
+
 
         // cria um objeto depois que todas as validações forem aprovadas
         const aluno = {
-            id: AlunoModel.gerarProximoId(AlunoModel.alunos),
-            ra: ra,
-            nome: nome,
-            email: email,
-            curso: curso,
-            turma: turma,
+            id: AlunoModel.gerarProximoId(),
+
+            ...validacao.dados,
             ativo: true
         };
 
-        AlunoModel.alunos.push(aluno);
+        alunos.push(aluno);
 
         return {
             sucesso: true,
             status: 201,
-            aluno: aluno
+            aluno: { ...aluno }
         };
     },
 
     listar() {
-        return [...AlunoModel.alunos];
+        return alunos.map(
+            aluno => ([...alunos])
+        );
+
+    },
+
+    buscarPorId(id) {
+        const indice = AlunoModel.localizarIndicePorId(id);
+
+        if (indice === -1) {
+            return {
+                sucesso: false,
+                satus: 404,
+                mensagem: "Aluno não encontrado."
+            };
+        }
+        return {
+            sucesso: true,
+            status: 200,
+            aluno: { ...alunos[indice] }
+        };
+    },
+
+    atualizar(id, dados) {
+        const indice = AlunoModel.localizarIndicePorId(id);
+
+        if (indice === -1) {
+            return {
+                sucesso: false,
+                status: 404,
+                mensagem: "Aluno não encontrado."
+            };
+        }
+
+        const alunoAtual = alunos[indice];
+
+        const validacao = AlunoModel.ValidarDados(dados, alunoAtual.id);
+
+        if (!validacao.sucesso) {
+            return validacao;
+        }
+
+        alunos[indice] = {
+            ...alunoAtual,
+            ...validacao.dados
+        };
+        return {
+            sucesso: true,
+            status: 200,
+            aluno: {
+                ...alunos[indice]
+            }
+        };
+    },
+
+    remover(id) {
+        const indice = AlunoModel.localizarIndicePorId(id);
+
+        if (indice === -1) {
+            return {
+                sucesso: false,
+                status: 404,
+                mensagem: "Aluno não encontrado."
+            };
+        }
+
+        const removidos = alunos.splice(indice, 1);
+
+        const alunoRemovido = removidos[0];
+
+        return {
+            sucesso: true,
+            status: 200,
+            aluno: { ...alunoRemovido }
+        };
     }
 };
 
