@@ -148,10 +148,7 @@ const AlunoModel = {
     },
 
     listar() {
-        return alunos.map(
-            aluno => ([...alunos])
-        );
-
+        return alunos.map(aluno => ({ ...aluno }));
     },
 
     buscarPorId(id) {
