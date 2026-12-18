@@ -3,7 +3,6 @@
 // validacoes
 // regras de cadastro
 
-const alunos = [];
 
 const AlunoModel = {
     //Array que armazena temporariamente os alunos cadastrados
@@ -36,42 +35,6 @@ const AlunoModel = {
         return idNumerico;
     },
 
-    localizarIndicePorId(id) {
-        const idNumerico = AlunoModel.converterId(id);
-
-        if (idNumerico === null) {
-            return -1;
-        }
-
-        return alunos.findIndex(
-            aluno => aluno.id === idNumerico
-        );
-    },
-
-    // procura o aluno pelo RA
-    //metodo find() percorre o array ate encontrar
-    localizarPorRa(ra, idIgnorado = null) {
-        return alunos.find(
-            aluno =>
-                aluno.ra === ra &&
-                aluno.id !== idIgnorado
-        );
-    },
-
-    // calcula o proximo identificador
-    gerarProximoId() {
-        if (alunos.length === 0) {
-            return 1;
-        }
-
-        //map() cria um array contendo somente os IDs
-        const ids = alunos.map(aluno => aluno.id);
-
-        //Math.max encontra o maior ID
-        const maiorId = Math.max(...ids);
-
-        return maiorId + 1;
-    },
 
     ValidarDados(dados, idIgnorado = null) {
 
@@ -108,118 +71,11 @@ const AlunoModel = {
             };
         }
 
-        // verifica se o RA ja existe
-        if (AlunoModel.localizarPorRa(alunoValidado.ra, idIgnorado)) {
-            return {
-                sucesso: false,
-                status: 409,
-                mensagem: "Ja existe um aluno com esse RA"
-            };
-        }
         return {
             sucesso: true,
             dados: alunoValidado
         };
 
-    },
-    cadastrar(dados) {
-        const validacao = AlunoModel.ValidarDados(dados);
-
-        if (!validacao.sucesso) {
-            return validacao;
-        }
-
-
-        // cria um objeto depois que todas as validações forem aprovadas
-        const aluno = {
-            id: AlunoModel.gerarProximoId(),
-
-            ...validacao.dados,
-            ativo: true
-        };
-
-        alunos.push(aluno);
-
-        return {
-            sucesso: true,
-            status: 201,
-            aluno: { ...aluno }
-        };
-    },
-
-    listar() {
-        return alunos.map(aluno => ({ ...aluno }));
-    },
-
-    buscarPorId(id) {
-        const indice = AlunoModel.localizarIndicePorId(id);
-
-        if (indice === -1) {
-            return {
-                sucesso: false,
-                satus: 404,
-                mensagem: "Aluno não encontrado."
-            };
-        }
-        return {
-            sucesso: true,
-            status: 200,
-            aluno: { ...alunos[indice] }
-        };
-    },
-
-    atualizar(id, dados) {
-        const indice = AlunoModel.localizarIndicePorId(id);
-
-        if (indice === -1) {
-            return {
-                sucesso: false,
-                status: 404,
-                mensagem: "Aluno não encontrado."
-            };
-        }
-
-        const alunoAtual = alunos[indice];
-
-        const validacao = AlunoModel.ValidarDados(dados, alunoAtual.id);
-
-        if (!validacao.sucesso) {
-            return validacao;
-        }
-
-        alunos[indice] = {
-            ...alunoAtual,
-            ...validacao.dados
-        };
-        return {
-            sucesso: true,
-            status: 200,
-            aluno: {
-                ...alunos[indice]
-            }
-        };
-    },
-
-    remover(id) {
-        const indice = AlunoModel.localizarIndicePorId(id);
-
-        if (indice === -1) {
-            return {
-                sucesso: false,
-                status: 404,
-                mensagem: "Aluno não encontrado."
-            };
-        }
-
-        const removidos = alunos.splice(indice, 1);
-
-        const alunoRemovido = removidos[0];
-
-        return {
-            sucesso: true,
-            status: 200,
-            aluno: { ...alunoRemovido }
-        };
     }
 };
 

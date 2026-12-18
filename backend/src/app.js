@@ -14,8 +14,8 @@ const app = express();
 
 // configura o cors da aplicacao 
 
-app.use (
-    cors ({
+app.use(
+    cors({
         //o asterisco permite qualquer origem 
 
         origin: "*",
@@ -67,8 +67,17 @@ app.use((req, res) => {
 app.use((erro, req, res, next) => {
     if (erro.type === "entity.parse.failed") {
         return res.status(400).json({
-            sucesso:false,
+            sucesso: false,
             mensagem: "O corpo da requisição contém um Json inválido."
+        });
+    }
+
+    //proteçaõ adicional para tentativa de inserir um valor duplicado em um campo UNIQ no mysql
+
+    if (erro.code === "ER_DUP_ENTRY") {
+        return res.status(409).json({
+            sucesso: false,
+            mensagem: "Já existe um aluno com esse RA."
         });
     }
 

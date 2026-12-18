@@ -1,111 +1,120 @@
 //controller do backend
 
-import AlunoModel from "../model/aluno-model.js";
+
+import AlunoService from "../service/aluno-service.js";
 
 const AlunoController = {
+    async listar(req, res, next) {
+        try {
+            const alunos = await AlunoService.listar();
 
-
-    listar(req, res) {
-        // solicita a lista ao model
-
-        const alunos = AlunoModel.listar();
-
-        //envia uma resposta 
-        return res.status(200).json({
-            total: alunos.length,
-            dados: alunos
-        });
+            return res.status(200).json({
+                total: alunos.length,
+                dados: alunos
+            });
+        } catch (erro) {
+            next(erro);
+        }
     },
 
-    // consultar um aluno pelo ID 
+    async buscarPorId(req, res, next) {
+        try {
+            const resultado = await AlunoService.buscarPorId(req.params.id);
+            if (!resultado.sucesso) {
+                return res
+                    .status(resultado.status)
+                    .json({
+                        sucesso: false,
+                        mensagem: resultado.mensagem
+                    });
+            }
 
-    buscarPorId(req, res) {
-        const id = req.params.id;
-
-        const resultado = AlunoModel.buscarPorId(id);
-
-        if (!resultado.sucesso) {
-            return res
-                .status(resultado.status)
-                .json({
-                    sucesso: false,
-                    mensagem: resultado.mensagem
-                });
+            return res.status(200).json({
+                sucesso: true,
+                dados: resultado.aluno
+            });
+        } catch (erro) {
+            next(erro);
         }
-
-        return res.status(200).json({
-            sucesso: true,
-            dados: resultado.aluno
-        });
     },
 
-    //cadastra um novo aluno
-    cadastrar(req, res) {
+    async cadastrar(req, res, next) {
+        try {
+            const resultado = await AlunoService.cadastrar(
+                req.body
+            );
 
-        const dados = req.body;
-
-        const resultado = AlunoModel.cadastrar(dados);
-
-        //verifica se a model encontrou algum problema na validação 
-
-        if (!resultado.sucesso) {
-            return res
-                .status(resultado.status)
-                .json({
-                    sucesso: false,
-                    mensagem: resultado.mensagem
-                });
+            if (!resultado.sucesso) {
+                return res
+                    .status(resultado.status)
+                    .json({
+                        sucesso: false,
+                        mensagem: resultado.mensagem
+                    });
+            }
+            return res.status(201).json({
+                sucesso: true,
+                mensagem: " Aluno cadastrado com sucesso.",
+                dados: resultado.aluno
+            });
+        } catch (erro) {
+            next(erro);
         }
+    },
+    async atualizar(req, res, next) {
+        try {
+            const resultado = await AlunoService.atualizar(
+                req.params.id,
+                req.body
+            );
 
-        return res.status(201).json({
-            sucesso: true,
-            mensagem: "Aluno cadastrado com sucesso.",
-            dados: resultado.aluno
-        });
+            if (!resultado.sucesso) {
+                return res
+                    .status(resultado.status)
+                    .json({
+                        sucesso: false,
+                        mensagem: resultado.mensagem
+                    });
+            }
+
+            return res.status(200).json({
+                sucesso: true,
+                mensagem: "Aluno atualizado com sucesso.",
+                dados: resultado.aluno
+            });
+        } catch (erro) {
+            next(erro);
+        }
     },
 
-    atualizar(req, res) {
-        const id = req.params.id;
+    async remover(req, res, next) {
+        try {
+            const resultado =
+                await AlunoService.remover(
+                    req.params.id
+                );
 
-        const dados = req.body;
+            if (!resultado.sucesso) {
+                return res
+                    .status(resultado.status)
+                    .json({
+                        sucesso: false,
+                        mensagem: resultado.mensagem
+                    });
+            }
+            return res.status(200).json({
+                sucesso: true,
+                mensagem: "Aluno Excluido com sucesso.",
+                dados: resultado.aluno
+            });
 
-        const resultado = AlunoModel.atualizar(id, dados);
-
-        if (!resultado.sucesso) {
-            return res
-                .status(resultado.status)
-                .json({
-                    sucesso: false,
-                    mensagem: resultado.mensagem
-                });
+        } catch (erro) {
+            next(erro);
         }
-        return res.status(200).json({
-            sucesso: true,
-            mensagem: "Aluno atualizado com sucesso.",
-            dados: resultado.aluno
-        });
-    },
-
-    remover(req, res) {
-        const id = req.params.id;
-
-        const resultado = AlunoModel.remover(id);
-
-        if (!resultado.sucesso) {
-            return res
-                .status(resultado.status)
-                .json({
-                    sucesso: false,
-                    mensagem: resultado.mensagem
-                });
-        }
-
-        return res.status(200).json({
-            sucesso: true,
-            mensagem: "Aluno excluido com sucesso.",
-            dados: resultado.aluno
-        });
     }
-};
 
+};
 export default AlunoController;
+
+
+
