@@ -4,8 +4,7 @@ CREATE DATABASE IF NOT EXISTS sistema_academico
     COLLATE utf8mb4_unicode_ci;
 
     Use sistema_academico;
-
-   CREATE TABLE IF NOT EXISTS alunos (
+ CREATE TABLE IF NOT EXISTS alunos (
     id INT UNSIGNED NOT NULL AUTO_INCREMENT,
     ra VARCHAR(20) NOT NULL UNIQUE,
     nome VARCHAR(150) NOT NULL,
@@ -22,4 +21,5 @@ CREATE DATABASE IF NOT EXISTS sistema_academico
 
     PRIMARY KEY (id)
 );
-   
+
+SELECT * FROM alunos ;
